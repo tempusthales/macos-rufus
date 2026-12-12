@@ -1,0 +1,5 @@
+.build/
+.swiftpm/
+MacosRufus.xcodeproj/
+*.xcodeproj/xcuserdata/
+DerivedData/

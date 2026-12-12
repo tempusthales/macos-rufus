@@ -1,0 +1,28 @@
+#if os(macOS)
+import SwiftUI
+
+/// SIGNING PLACEHOLDER — Gilbert replaces these before Developer ID signing / notarization.
+enum SigningPlaceholders {
+    /// Apple Developer Team ID (10 characters). Replace before distribution.
+    static let teamID = "YOUR_TEAM_ID"
+    /// Main app bundle id. Replace before distribution.
+    static let appBundleID = "com.example.macos-rufus"
+    /// Privileged helper / LaunchDaemon bundle id. Replace before distribution.
+    static let helperBundleID = "com.example.macos-rufus.helper"
+    /// XPC Mach service name exposed by the helper (usually matches helper bundle id).
+    static let xpcServiceName = helperBundleID
+}
+
+@main
+struct MacosRufusApp: App {
+    @StateObject private var session = FlashSession()
+
+    var body: some Scene {
+        WindowGroup("macos-rufus") {
+            ContentView()
+                .environmentObject(session)
+                .frame(minWidth: 640, minHeight: 520)
+        }
+    }
+}
+#endif

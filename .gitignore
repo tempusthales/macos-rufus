@@ -127,3 +127,11 @@ Thumbs.db
 # Tools / AI
 .claude/
 .gemini/
+
+# Swift
+.swiftpm/
+.swiftpm-cache/
+swift/.build/
+swift/MacosRufus.xcodeproj/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/

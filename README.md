@@ -583,11 +583,14 @@ macos-rufus/
 ├── setup.py            # py2app config to build macos-rufus.app
 ├── requirements.txt    # Python dependencies
 ├── tests/              # pytest suite (WIM copy/split, MBR flag, IMG images, ISO mount fallback, terminal input)
+├── swift/              # Native SwiftUI app + privileged helper (scaffold; see swift/README.md)
 ├── logs/               # Per-run logs (created at runtime, not committed)
 ├── CONTRIBUTING.md     # How to set up, test and send a PR
 ├── SECURITY.md         # How to report vulnerabilities privately
 └── README.md           # This file
 ```
+
+> **Swift app (work in progress):** a native macOS UI and SMAppService helper live under [`swift/`](swift/README.md). The Python tool remains the supported path today. Core flash-planning logic is covered by `cd swift && swift test` (no real disks).
 
 ---
 
@@ -606,7 +609,7 @@ Found a vulnerability? Please report it privately. See [SECURITY.md](SECURITY.md
 
 ## 🤝 Contributing
 
-Pull requests are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) first; tests run with `python -m pytest tests/` and must never touch real disks.
+Pull requests are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) first; tests run with `python -m pytest tests/` and must never touch real disks. For the Swift scaffold, also run `cd swift && swift test`.
 
 Good places to help:
 
@@ -615,6 +618,7 @@ Good places to help:
 - [ ] ISO SHA256 verification against published checksums
 - [ ] Windows Server ISO support
 - [ ] More Linux distros in the download menu (Fedora, Linux Mint, Debian…)
+- [ ] Finish / harden the native Swift app (`swift/`) on real hardware
 
 ---
 

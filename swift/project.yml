@@ -1,0 +1,77 @@
+# XcodeGen project for the macOS app + privileged helper.
+# Generate with: brew install xcodegen && cd swift && xcodegen generate
+#
+# SIGNING PLACEHOLDERS: DEVELOPMENT_TEAM, PRODUCT_BUNDLE_IDENTIFIER values below.
+name: MacosRufus
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    # SIGNING PLACEHOLDER — Gilbert's Developer ID team:
+    DEVELOPMENT_TEAM: YOUR_TEAM_ID
+    CODE_SIGN_STYLE: Manual
+packages:
+  RufusCore:
+    path: .
+targets:
+  MacosRufus:
+    type: application
+    platform: macOS
+    sources:
+      - path: Apps/MacosRufus
+        excludes:
+          - Resources
+      - path: Apps/Shared
+    resources:
+      - path: Apps/MacosRufus/Resources/Info.plist
+        buildPhase: none
+      - path: Apps/MacosRufus/Resources/com.example.macos-rufus.helper.plist
+        # Embedded for SMAppService at Contents/Library/LaunchDaemons/
+        optional: false
+    dependencies:
+      - package: RufusCore
+        product: RufusCore
+      - target: RufusHelper
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.macos-rufus
+        INFOPLIST_FILE: Apps/MacosRufus/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/MacosRufus/Resources/MacosRufus.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+  RufusHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Apps/RufusHelper
+        excludes:
+          - Resources
+      - path: Apps/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.macos-rufus.helper
+        INFOPLIST_FILE: Apps/RufusHelper/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/RufusHelper/Resources/RufusHelper.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SKIP_INSTALL: YES
+schemes:
+  MacosRufus:
+    build:
+      targets:
+        MacosRufus: all
+        RufusHelper: all
+    test:
+      targets: []
