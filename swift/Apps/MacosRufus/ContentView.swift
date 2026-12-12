@@ -98,7 +98,7 @@ struct ContentView: View {
                       ? "wimlib-imagex: found"
                       : "wimlib-imagex: not found — \(WimlibSupport.brewInstallHint)")
                     .font(.caption)
-                    .foregroundStyle(session.wimlibAvailable ? .secondary : .orange)
+                    .foregroundStyle(session.wimlibAvailable ? Color.secondary : Color.orange)
             }
         }
     }

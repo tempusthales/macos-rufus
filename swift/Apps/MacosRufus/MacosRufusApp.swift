@@ -11,6 +11,9 @@ enum SigningPlaceholders {
     static let helperBundleID = "com.example.macos-rufus.helper"
     /// XPC Mach service name exposed by the helper (usually matches helper bundle id).
     static let xpcServiceName = helperBundleID
+    /// Filename only — must match the file copied to Contents/Library/LaunchDaemons/
+    /// and the argument to `SMAppService.daemon(plistName:)`.
+    static let helperLaunchDaemonPlistName = "com.example.macos-rufus.helper.plist"
 }
 
 @main

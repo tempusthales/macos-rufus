@@ -28,15 +28,18 @@ targets:
         excludes:
           - Resources
       - path: Apps/Shared
-    resources:
-      - path: Apps/MacosRufus/Resources/Info.plist
-        buildPhase: none
+      # SMAppService.daemon(plistName:) looks only under
+      # Contents/Library/LaunchDaemons/<plistName>. Destination "wrapper" is the
+      # .app root, so the subpath must include Contents/.
       - path: Apps/MacosRufus/Resources/com.example.macos-rufus.helper.plist
-        # Embedded for SMAppService at Contents/Library/LaunchDaemons/
-        optional: false
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchDaemons
     dependencies:
       - package: RufusCore
         product: RufusCore
+      # Lands at Contents/MacOS/RufusHelper — must match BundleProgram in the plist.
       - target: RufusHelper
         embed: true
         codeSign: true
@@ -65,6 +68,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.macos-rufus.helper
+        PRODUCT_NAME: RufusHelper
         INFOPLIST_FILE: Apps/RufusHelper/Resources/Info.plist
         CODE_SIGN_ENTITLEMENTS: Apps/RufusHelper/Resources/RufusHelper.entitlements
         GENERATE_INFOPLIST_FILE: NO

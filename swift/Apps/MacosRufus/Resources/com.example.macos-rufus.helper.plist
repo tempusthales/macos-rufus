@@ -2,12 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   Embedded LaunchDaemon plist for SMAppService.
-  Place at: MacosRufus.app/Contents/Library/LaunchDaemons/com.example.macos-rufus.helper.plist
 
-  SIGNING PLACEHOLDERS:
-  - Label / MachServices key: com.example.macos-rufus.helper
-  - Program path uses the helper embedded under Contents/MacOS/
-  - Replace Team ID when signing
+  Bundle path (from project.yml Copy Files → wrapper):
+    MacosRufus.app/Contents/Library/LaunchDaemons/com.example.macos-rufus.helper.plist
+
+  SMAppService.daemon(plistName:) argument (filename only):
+    com.example.macos-rufus.helper.plist
+
+  BundleProgram must match the helper embed destination (Copy Files → executables):
+    Contents/MacOS/RufusHelper
+
+  SIGNING PLACEHOLDERS: Label / MachServices use com.example.macos-rufus.helper
 -->
 <plist version="1.0">
 <dict>

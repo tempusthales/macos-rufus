@@ -56,10 +56,26 @@ open MacosRufus.xcodeproj
 
 Both **MacosRufus** and **RufusHelper** depend on the local `RufusCore` package product.
 
-4. Embed the helper LaunchDaemon plist at
-   `MacosRufus.app/Contents/Library/LaunchDaemons/com.example.macos-rufus.helper.plist`
-   (XcodeGen may need a Copy Files phase tweak — verify the SMAppService path).
-5. Build & run the **MacosRufus** scheme.
+4. Build & run the **MacosRufus** scheme (unsigned is fine for local smoke tests:
+   `xcodebuild -scheme MacosRufus CODE_SIGNING_ALLOWED=NO`).
+5. Confirm the app bundle layout (required for `SMAppService`):
+
+```text
+MacosRufus.app/
+  Contents/
+    MacOS/
+      MacosRufus                          # app binary
+      RufusHelper                         # helper tool (Copy Files → Executables)
+    Library/
+      LaunchDaemons/
+        com.example.macos-rufus.helper.plist   # Copy Files → Wrapper / Contents/Library/LaunchDaemons
+    Info.plist
+```
+
+   - `SMAppService.daemon(plistName:)` uses the **filename only**:
+     `com.example.macos-rufus.helper.plist` (see `SigningPlaceholders.helperLaunchDaemonPlistName`).
+   - That plist’s `BundleProgram` is `Contents/MacOS/RufusHelper`, matching where
+     the helper binary is embedded.
 6. On first flash, click **Register helper** so `SMAppService` installs the
    LaunchDaemon (System Settings may prompt).
 
@@ -67,7 +83,8 @@ Both **MacosRufus** and **RufusHelper** depend on the local `RufusCore` package 
 
 - App is unprivileged; writes go through **RufusHelper** over **XPC**.
 - Helper is registered with **SMAppService** (LaunchDaemon), not `sudo` /
-  `osascript`.
+  `osascript`. `project.yml` copies the launchd plist into
+  `Contents/Library/LaunchDaemons/` via a Copy Files (wrapper) build phase.
 - Before any erase/write, the helper:
   1. Re-lists `diskutil list -plist external physical`
   2. Re-reads `diskutil info -plist` for the claimed BSD name
@@ -97,7 +114,8 @@ Both **MacosRufus** and **RufusHelper** depend on the local `RufusCore` package 
 - [ ] Solid LZMS WIM fallback (wimlib exit **68** → export LZX → split)
 - [ ] Missing wimlib messaging (`brew install wimlib`)
 - [ ] Strong confirmation path for Thunderbolt / large external disks
-- [ ] LaunchDaemon plist embedding path under the `.app` bundle
+- [ ] Bundle contains `Contents/Library/LaunchDaemons/com.example.macos-rufus.helper.plist`
+      and `Contents/MacOS/RufusHelper` after a clean `xcodegen generate` + build
 
 ## Out of scope (this pass)
 

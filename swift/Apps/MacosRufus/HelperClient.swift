@@ -21,13 +21,15 @@ final class HelperClient {
 
     func register() async throws {
         // SIGNING PLACEHOLDER — plist name must match the embedded LaunchDaemon.
-        let service = SMAppService.daemon(plistName: "com.example.macos-rufus.helper.plist")
+        let service = SMAppService.daemon(plistName: SigningPlaceholders.helperLaunchDaemonPlistName)
         do {
             try service.register()
         } catch {
             throw ClientError.registrationFailed(
                 "SMAppService.register failed: \(error.localizedDescription). "
-                + "Replace signing placeholders and embed the helper LaunchDaemon plist."
+                + "Expected \(SigningPlaceholders.helperLaunchDaemonPlistName) at "
+                + "Contents/Library/LaunchDaemons/ (regenerate with xcodegen if missing). "
+                + "Replace signing placeholders before distribution."
             )
         }
     }
