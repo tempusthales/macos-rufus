@@ -39,12 +39,19 @@ enum DiskValidator {
         proc.standardError = err
         try proc.run()
         proc.waitUntilExit()
-        let data = out.fileHandleForReading.readDataToEndOfFile()
+        let data = try readAll(from: out.fileHandleForReading)
         if check && proc.terminationStatus != 0 {
-            let message = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            let message = String(data: (try? readAll(from: err.fileHandleForReading)) ?? Data(), encoding: .utf8) ?? ""
             throw FlashEngineError.commandFailed(args.joined(separator: " "), message)
         }
         return data
+    }
+
+    private static func readAll(from handle: FileHandle) throws -> Data {
+        if #available(macOS 10.15.4, *) {
+            return try handle.readToEnd() ?? Data()
+        }
+        return handle.availableData
     }
 }
 

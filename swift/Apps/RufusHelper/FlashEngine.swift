@@ -100,7 +100,9 @@ final class FlashEngine {
                 let want = try src.read(upToCount: chunkSize) ?? Data()
                 if want.isEmpty { break }
                 var got = try dst.read(upToCount: want.count + (want.count % 512 == 0 ? 0 : 512 - want.count % 512)) ?? Data()
-                if got.count > want.count { got = got.prefix(want.count) }
+                if got.count > want.count {
+                    got = Data(got.prefix(want.count))
+                }
                 if got != want {
                     throw FlashEngineError.io("Verification failed near byte \(vdone) — the drive may be faulty.")
                 }
@@ -186,7 +188,7 @@ final class FlashEngine {
                 try splitAndCopyWim(wimPath: wimPath, destinationRoot: usbVolume)
                 emit(ProgressEvent(stage: .copyWim, status: "done", split: true))
             } else {
-                emit(ProgressEvent(stage: .copyWim, status: "start", split: false, total: size))
+                emit(ProgressEvent(stage: .copyWim, status: "start", total: size, split: false))
                 try copyWimDirect(wimPath: wimPath, destinationRoot: usbVolume)
                 emit(ProgressEvent(stage: .copyWim, status: "done", split: false))
             }
@@ -297,8 +299,12 @@ final class FlashEngine {
         let src = try FileHandle(forReadingFrom: wimPath)
         defer { try? src.close() }
         fileManager.createFile(atPath: dest.path, contents: nil)
-        guard let dst = FileHandle(forWritingTo: dest) else {
-            throw FlashEngineError.io("Cannot write \(dest.path)")
+        // FileHandle(forWritingTo:) throws and returns a non-optional handle (unlike forUpdatingAtPath:).
+        let dst: FileHandle
+        do {
+            dst = try FileHandle(forWritingTo: dest)
+        } catch {
+            throw FlashEngineError.io("Cannot write \(dest.path): \(error.localizedDescription)")
         }
         defer { try? dst.close() }
         var done: UInt64 = 0

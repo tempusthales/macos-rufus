@@ -10,7 +10,9 @@ options:
   createIntermediateGroups: true
 settings:
   base:
+    # Language mode 5.9 (not Swift 6 language mode) under a modern toolchain.
     SWIFT_VERSION: "5.9"
+    SWIFT_STRICT_CONCURRENCY: minimal
     # SIGNING PLACEHOLDER — Gilbert's Developer ID team:
     DEVELOPMENT_TEAM: YOUR_TEAM_ID
     CODE_SIGN_STYLE: Manual
@@ -57,6 +59,9 @@ targets:
         excludes:
           - Resources
       - path: Apps/Shared
+    dependencies:
+      - package: RufusCore
+        product: RufusCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.macos-rufus.helper

@@ -36,10 +36,13 @@ final class HelperService: NSObject, RufusHelperXPCProtocol {
         // progress while the privileged work runs (XPC replies are one-shot).
         let item = DispatchWorkItem { [weak self] in
             guard let self else { return }
+            let emit: (ProgressEvent) -> Void = { [weak self] event in
+                self?.emit(event)
+            }
             do {
-                try FlashEngine(emit: self.emit).run(request)
+                try FlashEngine(emit: emit).run(request)
             } catch {
-                self.emit(.error(String(describing: error)))
+                emit(.error(String(describing: error)))
             }
         }
         workItem = item

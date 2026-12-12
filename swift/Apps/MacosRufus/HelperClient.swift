@@ -38,24 +38,27 @@ final class HelperClient {
         connection.resume()
         defer { connection.invalidate() }
 
-        guard let proxy = connection.remoteObjectProxyWithErrorHandler({ error in
+        let once = OnceResume()
+        let rawProxy = connection.remoteObjectProxyWithErrorHandler { error in
             onProgress(.error(error.localizedDescription))
-        }) as? RufusHelperXPCProtocol else {
+            once.fail(ClientError.remote(error.localizedDescription))
+        }
+        guard let proxy = rawProxy as? RufusHelperXPCProtocol else {
             throw ClientError.notConnected
         }
 
         let payload = try JSONEncoder().encode(request)
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+            once.attach(cont)
             proxy.startFlash(requestJSON: payload) { ok, errorMessage in
                 if ok {
-                    cont.resume()
+                    once.resumeOK()
                 } else {
-                    cont.resume(throwing: ClientError.remote(errorMessage ?? "Flash failed"))
+                    once.fail(ClientError.remote(errorMessage ?? "Flash failed"))
                 }
             }
         }
-        // Progress is pushed via a separate listener exported by the app in a fuller build.
-        // For this scaffold, poll a progress endpoint on the helper:
+        // Helper replies as soon as work is accepted; poll progress until terminal stage.
         try await pollProgress(proxy: proxy, onProgress: onProgress)
     }
 
@@ -80,6 +83,47 @@ final class HelperClient {
                 }
             }
             try await Task.sleep(nanoseconds: 250_000_000)
+        }
+    }
+}
+
+/// Ensures an XPC continuation is resumed at most once (reply vs. connection error).
+private final class OnceResume: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Void, Error>?
+    private var pendingError: Error?
+    private var finished = false
+
+    func attach(_ cont: CheckedContinuation<Void, Error>) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let pendingError {
+            finished = true
+            cont.resume(throwing: pendingError)
+            return
+        }
+        continuation = cont
+    }
+
+    func resumeOK() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !finished, let cont = continuation else { return }
+        finished = true
+        continuation = nil
+        cont.resume()
+    }
+
+    func fail(_ error: Error) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !finished else { return }
+        if let cont = continuation {
+            finished = true
+            continuation = nil
+            cont.resume(throwing: error)
+        } else {
+            pendingError = error
         }
     }
 }

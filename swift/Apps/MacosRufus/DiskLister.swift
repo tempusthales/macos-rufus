@@ -28,9 +28,9 @@ struct DiskLister {
         proc.standardError = err
         try proc.run()
         proc.waitUntilExit()
-        let data = out.fileHandleForReading.readDataToEndOfFile()
+        let data = try ProcessOutput.readAll(from: out.fileHandleForReading)
         if proc.terminationStatus != 0 {
-            let message = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            let message = String(data: (try? ProcessOutput.readAll(from: err.fileHandleForReading)) ?? Data(), encoding: .utf8) ?? ""
             throw DiskListerError.diskutilFailed(message)
         }
         return data
@@ -55,7 +55,7 @@ enum ISOMounter {
         proc.standardOutput = out
         try proc.run()
         proc.waitUntilExit()
-        let data = out.fileHandleForReading.readDataToEndOfFile()
+        let data = try ProcessOutput.readAll(from: out.fileHandleForReading)
         guard proc.terminationStatus == 0 else {
             throw DiskListerError.diskutilFailed("hdiutil attach failed")
         }
@@ -106,7 +106,7 @@ enum WimlibLocator {
         proc.standardOutput = out
         try? proc.run()
         proc.waitUntilExit()
-        let data = out.fileHandleForReading.readDataToEndOfFile()
+        let data = (try? ProcessOutput.readAll(from: out.fileHandleForReading)) ?? Data()
         guard proc.terminationStatus == 0,
               let path = String(data: data, encoding: .utf8)?
                 .trimmingCharacters(in: .whitespacesAndNewlines),

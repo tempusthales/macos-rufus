@@ -78,7 +78,9 @@ struct ContentView: View {
                     Text("File copy (UEFI)").tag(LinuxWriteMode.copy)
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: session.linuxOptions.mode) { _, _ in session.recomputePlan() }
+                // Single-parameter onChange remains available for macOS 13 (deployment target).
+                // The two-parameter form requires macOS 14+.
+                .onChange(of: session.linuxOptions.mode) { _ in session.recomputePlan() }
 
                 if session.linuxOptions.mode == .dd {
                     Toggle("Verify after write", isOn: $session.linuxOptions.verify)

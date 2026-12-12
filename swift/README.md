@@ -50,9 +50,11 @@ never open `/dev/disk*`.
 
 ```bash
 cd swift
-xcodegen generate
+xcodegen generate   # re-run after pulling project.yml changes
 open MacosRufus.xcodeproj
 ```
+
+Both **MacosRufus** and **RufusHelper** depend on the local `RufusCore` package product.
 
 4. Embed the helper LaunchDaemon plist at
    `MacosRufus.app/Contents/Library/LaunchDaemons/com.example.macos-rufus.helper.plist`

@@ -15,7 +15,13 @@ enum SigningPlaceholders {
 
 @main
 struct MacosRufusApp: App {
-    @StateObject private var session = FlashSession()
+    @StateObject private var session: FlashSession
+
+    init() {
+        // Construct the @MainActor session inside init so Swift 5.9/6 concurrency
+        // checking accepts StateObject wrapping (inline default can fail isolation).
+        _session = StateObject(wrappedValue: FlashSession())
+    }
 
     var body: some Scene {
         WindowGroup("macos-rufus") {
